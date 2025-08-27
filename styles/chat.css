@@ -1,0 +1,137 @@
+/* Стили боковой панели с разделами */
+.sections-panel {
+    width: 250px;
+    background: #f8f9fa;
+    border-right: 1px solid #e0e0e0;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.sections-list {
+    list-style: none;
+    margin-top: 15px;
+}
+
+.sections-list li {
+    padding: 12px 15px;
+    margin-bottom: 8px;
+    background: white;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-left: 4px solid #8e44ad;
+}
+
+.sections-list li:hover {
+    background: #e8d4f5;
+    transform: translateX(5px);
+}
+
+/* Область диалога */
+.dialog-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.messages-container {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.message {
+    max-width: 80%;
+    padding: 12px 15px;
+    margin-bottom: 15px;
+    border-radius: 18px;
+    position: relative;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.message.bot {
+    align-self: flex-start;
+    background: #e8d4f5;
+    border-bottom-left-radius: 5px;
+}
+
+.message.user {
+    align-self: flex-end;
+    background: #d1e7ff;
+    border-bottom-right-radius: 5px;
+}
+
+.message-time {
+    font-size: 0.7em;
+    color: #777;
+    margin-top: 5px;
+    text-align: right;
+}
+
+/* Контейнер ввода */
+.input-container {
+    display: flex;
+    padding: 15px;
+    border-top: 1px solid #eee;
+    background: #f8f9fa;
+}
+
+.input-container input {
+    flex: 1;
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    outline: none;
+    font-size: 1em;
+}
+
+.input-container input:focus {
+    border-color: #8e44ad;
+}
+
+.input-container button {
+    background: #8e44ad;
+    color: white;
+    border: none;
+    border-radius: 20px;
+    padding: 12px 25px;
+    margin-left: 10px;
+    cursor: pointer;
+    font-size: 1em;
+    transition: background 0.3s;
+}
+
+.input-container button:hover {
+    background: #732d91;
+}
+
+/* Быстрые ответы */
+.quick-replies {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.quick-reply {
+    background: white;
+    border: 1px solid #8e44ad;
+    color: #8e44ad;
+    border-radius: 20px;
+    padding: 8px 15px;
+    cursor: pointer;
+    font-size: 0.9em;
+    transition: all 0.2s;
+}
+
+.quick-reply:hover {
+    background: #8e44ad;
+    color: white;
+}

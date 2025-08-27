@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Виртуальный помощник | Фонд помощи детям</title>
+    <style>
+        /* Общие стили */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        /* Стили контейнера чата */
+        .chat-container {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 90vh;
+        }
+
+        .chat-header {
+            background: #8e44ad;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-status {
+            background: #27ae60;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.9em;
+        }
+
+        .chat-main {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Стили боковой панели с разделами */
+        .sections-panel {
+            width: 250px;
+            background: #f8f9fa;
+            border-right: 1px solid #e0e0e0;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .sections-list {
+            list-style: none;
+            margin-top: 15px;
+        }
+
+        .sections-list li {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid #8e44ad;
+        }
+
+        .sections-list li:hover {
+            background: #e8d4f5;
+            transform: translateX(5px);
+        }
+
+        /* Область диалога */
+        .dialog-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .messages-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            border-radius: 18px;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.bot {
+            align-self: flex-start;
+            background: #e8d4f5;
+            border-bottom-left-radius: 5px;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: #d1e7ff;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message-time {
+            font-size: 0.7em;
+            color: #777;
+            margin-top: 5px;
+            text-align: right;
+        }
+
+        /* Контейнер ввода */
+        .input-container {
+            display: flex;
+            padding: 15px;
+            border-top: 1px solid #eee;
+            background: #f8f9fa;
+        }
+
+        .input-container input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            outline: none;
+            font-size: 1em;
+        }
+
+        .input-container input:focus {
+            border-color: #8e44ad;
+        }
+
+        .input-container button {
+            background: #8e44ad;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 12px 25px;
+            margin-left: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s;
+        }
+
+        .input-container button:hover {
+            background: #732d91;
+        }
+
+        /* Быстрые ответы */
+        .quick-replies {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .quick-reply {
+            background: white;
+            border: 1px solid #8e44ad;
+            color: #8e44ad;
+            border-radius: 20px;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.2s;
+        }
+
+        .quick-reply:hover {
+            background: #8e44ad;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Контейнер чат-бота -->
+    <div class="chat-container">
+        <!-- Шапка чата -->
+        <div class="chat-header">
+            <h2>Виртуальный помощник</h2>
+            <div class="chat-status">Онлайн</div>
+        </div>
+        
+        <!-- Основное содержимое -->
+        <div class="chat-main">
+            <!-- Боковая панель с разделами -->
+            <div class="sections-panel">
+                <h3>Выберите раздел:</h3>
+                <ul class="sections-list" id="sections-list">
+                    <!-- Будет заполнено через JavaScript -->
+                </ul>
+            </div>
+            
+            <!-- Область диалога -->
+            <div class="dialog-area">
+                <!-- История сообщений -->
+                <div class="messages-container" id="messages-container">
+                    <!-- Сообщения будут добавляться здесь -->
+                </div>
+                
+                <!-- Блок ввода -->
+                <div class="input-container">
+                    <input type="text" id="user-input" placeholder="Задайте вопрос..." disabled>
+                    <button id="send-btn">Отправить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // Базовый URL API
+        const API_BASE_URL = 'http://localhost:5050';
+
+        // Глобальная база знаний
+        let knowledgeBase = {
+            groups: [],
+            questions: [],
+            answers: []
+        };
+
+        // DOM элементы
+        const sectionsList = document.getElementById('sections-list');
+        const messagesContainer = document.getElementById('messages-container');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+
+        // Текущее состояние чата
+        let currentState = {
+            section: null,
+            question: null,
+            history: []
+        };
+
+        // Функция для выполнения запросов к API
+        async function fetchAPI(endpoint, method = 'GET', data = null) {
+            console.log(`[API] Request: ${method} ${endpoint}`);
+            
+            const options = {
+                method,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                }
+            };
+
+            if (data) {
+                options.body = JSON.stringify(data);
+                console.log(`[API] Request body:`, data);
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, options);
+                console.log(`[API] Response status: ${response.status}`);
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error(`[API] Error response: ${errorText}`);
+                    throw new Error(`API error: ${response.status} ${errorText}`);
+                }
+
+                const jsonResponse = await response.json();
+                console.log(`[API] Response data:`, jsonResponse);
+                return jsonResponse;
+            } catch (error) {
+                console.error('[API] Network error:', error);
+                return { error: error.message };
+            }
+        }
+
+        // Загрузка всех данных при инициализации
+        async function loadKnowledgeBase() {
+            console.log("[API] Loading knowledge base...");
+            try {
+                const [groupsRes, questionsRes, answersRes] = await Promise.all([
+                    fetchAPI('/api/groups'),
+                    fetchAPI('/api/questions'),
+                    fetchAPI('/api/answers')
+                ]);
+                
+                // Проверка на ошибки
+                if (groupsRes.error || questionsRes.error || answersRes.error) {
+                    console.error("[API] Error loading knowledge base:", {
+                        groups: groupsRes.error,
+                        questions: questionsRes.error,
+                        answers: answersRes.error
+                    });
+                    return false;
+                }
+                
+                knowledgeBase.groups = groupsRes;
+                knowledgeBase.questions = questionsRes;
+                knowledgeBase.answers = answersRes;
+                
+                console.log("[API] Knowledge base loaded:", knowledgeBase);
+                return true;
+            } catch (error) {
+                console.error("[API] Error loading knowledge base:", error);
+                return false;
+            }
+        }
+
+        // Получение разделов из локальной базы
+        function getSections() {
+            return knowledgeBase.groups;
+        }
+
+        // Получение вопросов для раздела
+        function getQuestions(sectionId) {
+            return knowledgeBase.questions.filter(q => q.group_id == sectionId);
+        }
+        
+        // Поиск ответа по ID
+        function getAnswer(answerId) {
+            const answer = knowledgeBase.answers.find(a => a.id == answerId);
+            return answer ? answer.text : 'Ответ не найден';
+        }
+
+        // Отправка пользовательского вопроса на сервер
+        async function sendUserQuestion(question) {
+            console.log("Отправка вопроса на сервер:", question);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/ask`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ question })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                return response.json();
+            } catch (error) {
+                console.error("Ошибка при отправке вопроса:", error);
+                throw error;
+            }
+        }
+
+        // Инициализация чат-бота
+        async function initChat() {
+            console.log("Initializing chat...");
+            
+            try {
+                console.log("Loading knowledge base...");
+                const loaded = await loadKnowledgeBase();
+                
+                if (loaded) {
+                    console.log("Knowledge base loaded successfully");
+                    const sections = getSections();
+                    console.log("Sections received:", sections);
+                    
+                    if (sections.length > 0) {
+                        renderSections(sections);
+                        addMessage('bot', 'Здравствуйте! Я виртуальный помощник фонда помощи детям. Выберите раздел, который вас интересует:');
+                    } else {
+                        console.error("No sections received from API");
+                        addMessage('bot', 'Извините, в настоящее время разделы недоступны.');
+                    }
+                } else {
+                    console.error("Failed to load knowledge base");
+                    addMessage('bot', 'Извините, сервис временно недоступен. Пожалуйста, попробуйте позже.');
+                    userInput.disabled = true;
+                    sendBtn.disabled = true;
+                }
+            } catch (error) {
+                console.error("Chat initialization error:", error);
+                addMessage('bot', 'Произошла непредвиденная ошибка при запуске чата.');
+            }
+
+            // Обработчики событий
+            sendBtn.addEventListener('click', handleSend);
+            userInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') handleSend();
+            });
+        }
+
+        // Отображение разделов
+        function renderSections(sections) {
+            console.log("Rendering sections:", sections);
+            sectionsList.innerHTML = '';
+            
+            sections.forEach(section => {
+                const li = document.createElement('li');
+                li.textContent = section.name;
+                li.dataset.id = section.id;
+                li.addEventListener('click', () => {
+                    console.log(`Section clicked: ${section.name} (ID: ${section.id})`);
+                    selectSection(section);
+                });
+                sectionsList.appendChild(li);
+            });
+        }
+
+        // Выбор раздела
+        function selectSection(section) {
+            currentState.section = section;
+            
+            // Получаем вопросы для раздела из локальной базы
+            const questions = getQuestions(section.id);
+            console.log(`Questions for section ${section.id}:`, questions);
+            
+            // Формируем быстрые ответы
+            const quickReplies = questions.map(q => ({
+                id: q.id,
+                text: q.title
+            }));
+            
+            // Добавляем сообщение с вопросами
+            addMessage('bot', `В разделе "${section.name}" мы можем ответить на следующие вопросы:`, quickReplies);
+            
+            // Активируем поле ввода
+            userInput.disabled = false;
+            userInput.focus();
+        }
+
+        // Выбор вопроса
+        function selectQuestion(question) {
+            console.log(`Question selected: ${question.text} (ID: ${question.id})`);
+            
+            // Находим полный объект вопроса
+            const fullQuestion = knowledgeBase.questions.find(q => q.id == question.id);
+            if (!fullQuestion) {
+                console.error(`Question not found: ID ${question.id}`);
+                return;
+            }
+            
+            // Находим ответ в локальной базе
+            const answer = getAnswer(fullQuestion.answer_id);
+            console.log(`Answer for question ${question.id}:`, answer);
+            
+            // Добавляем ответ в чат
+            addMessage('bot', answer);
+            
+            // Запоминаем текущий вопрос
+            currentState.question = fullQuestion;
+        }
+
+        // Добавление сообщения в чат
+        function addMessage(sender, text, quickReplies = []) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            // Добавляем текст
+            const textElement = document.createElement('p');
+            textElement.textContent = text;
+            messageDiv.appendChild(textElement);
+            
+            // Добавляем быстрые ответы
+            if (quickReplies.length > 0) {
+                const repliesContainer = document.createElement('div');
+                repliesContainer.className = 'quick-replies';
+                
+                quickReplies.forEach(reply => {
+                    const replyBtn = document.createElement('button');
+                    replyBtn.className = 'quick-reply';
+                    replyBtn.textContent = reply.text;
+                    replyBtn.dataset.id = reply.id;
+                    replyBtn.addEventListener('click', () => selectQuestion(reply));
+                    repliesContainer.appendChild(replyBtn);
+                });
+                
+                messageDiv.appendChild(repliesContainer);
+            }
+            
+            // Добавляем время
+            const timeElement = document.createElement('div');
+            timeElement.className = 'message-time';
+            timeElement.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            messageDiv.appendChild(timeElement);
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // Обработка отправки сообщения
+        async function handleSend() {
+            const question = userInput.value.trim();
+            if (!question) return;
+            
+            console.log("Пользователь отправил вопрос:", question);
+            
+            // Добавляем сообщение пользователя
+            addMessage('user', question);
+            userInput.value = '';
+            
+            try {
+                // Отправляем вопрос на сервер
+                const response = await sendUserQuestion(question);
+                
+                // Добавляем ответ бота
+                addMessage('bot', response.answer);
+                
+            } catch (error) {
+                console.error("Ошибка при отправке вопроса:", error);
+                addMessage('bot', 'Извините, произошла ошибка. Попробуйте позже.');
+            }
+        }
+
+
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', initChat);
+    </script>
+</body>
+</html>
